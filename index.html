@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบสุ่มสีวงล้อ - สีทอง & สีน้ำเงิน</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Sukhumvit / Kanit -->
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <style>
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-button {
+      background: linear-gradient(135deg, #d4af37 0%, #f3e5ab 50%, #aa771c 100%);
+      color: #0f172a;
+      transition: all 0.3s ease;
+    }
+    .gold-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(212, 175, 55, 0.4);
+    }
+    .gold-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    /* Pointer Arrow for Wheel */
+    .wheel-pointer {
+      width: 0; 
+      height: 0; 
+      border-left: 18px solid transparent;
+      border-right: 18px solid transparent;
+      border-top: 32px solid #ff4757;
+      filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.5));
+    }
+
+    /* GPU-Accelerated Wheel Rotation Animation */
+    #wheelCanvas {
+      will-change: transform;
+      transition: transform 10s cubic-bezier(0.15, 0.85, 0.15, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col items-center justify-center p-4">
+
+  <!-- Header -->
+  <header class="text-center mb-6">
+    <h1 class="text-3xl md:text-5xl font-bold gold-gradient-text tracking-wide mb-2">
+      ระบบสุ่มสี RBAC SUN - SAT GAME 69
+    </h1>
+  </header>
+
+  <main class="w-full max-w-4xl bg-slate-800/80 backdrop-blur-md rounded-2xl p-6 shadow-2xl border border-slate-700/50 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+    
+    <!-- Left Column: Form -->
+    <section class="space-y-4">
+      <div class="bg-slate-900/60 p-5 rounded-xl border border-slate-700 space-y-3">
+        <h2 class="text-lg font-semibold text-amber-400 mb-2 border-b border-slate-700 pb-2">📋 กรอกข้อมูล</h2>
+        
+        <!-- Input: Student ID -->
+        <div>
+          <label for="studentId" class="block text-sm font-medium text-slate-300 mb-1">
+            รหัสนักศึกษา <span class="text-red-400">*</span>
+          </label>
+          <input type="text" id="studentId" placeholder="เช่น 66012345" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+        </div>
+
+        <!-- Inputs: Name -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="firstName" class="block text-sm font-medium text-slate-300 mb-1">
+              ชื่อ <span class="text-red-400">*</span>
+            </label>
+            <input type="text" id="firstName" placeholder="ชื่อ" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+          </div>
+          <div>
+            <label for="lastName" class="block text-sm font-medium text-slate-300 mb-1">
+              นามสกุล <span class="text-red-400">*</span>
+            </label>
+            <input type="text" id="lastName" placeholder="นามสกุล" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+          </div>
+        </div>
+
+        <!-- Faculty Selection -->
+        <div>
+          <label for="faculty" class="block text-sm font-medium text-slate-300 mb-1">
+            เลือกคณะ <span class="text-red-400">*</span>
+          </label>
+          <select id="faculty" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-slate-100 focus:outline-none focus:border-amber-400 transition">
+            <option value="">-- กรุณาเลือกคณะ --</option>
+            <option value="การบัญชี">1. DB_การบัญชี</option>
+            <option value="การจัดการโลจิสติกส์และโซ่อุปทาน">2. DB_การจัดการโลจิสติกส์และโซ่อุปทาน</option>
+            <option value="นิติศาสตร์">3. DB_นิติศาสตร์</option>
+            <option value="วิศวกรรมคอมพิวเตอร์และสารสนเทศ">4. DB_วิศวกรรมคอมพิวเตอร์และสารสนเทศ</option>
+            <option value="เทคโนโลยีสารสนเทศเพื่อการจัดการธุรกิจ">5. DB_เทคโนโลยีสารสนเทศเพื่อการจัดการธุรกิจ</option>
+            <option value="การตลาดดิจิทัล">6. DB_การตลาดดิจิทัล</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Spin Button -->
+      <button id="spinBtn" onclick="spinWheel()" class="w-full gold-button font-bold text-lg py-3.5 px-6 rounded-xl shadow-lg flex items-center justify-center gap-2">
+        <span>🎯</span> กดหมุนวงล้อสุ่มสี
+      </button>
+
+      <!-- Status Toast -->
+      <div id="statusMessage" class="hidden text-center text-sm font-medium p-3 rounded-lg"></div>
+    </section>
+
+    <!-- Right Column: Lucky Wheel -->
+    <section class="flex flex-col items-center justify-center relative">
+      <!-- Pointer -->
+      <div class="wheel-pointer z-10 -mb-4"></div>
+
+      <!-- Canvas Wheel Container -->
+      <div class="relative p-2 rounded-full bg-gradient-to-r from-amber-400 to-blue-600 shadow-2xl overflow-hidden">
+        <canvas id="wheelCanvas" width="340" height="340" class="rounded-full cursor-pointer"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Result Modal -->
+  <div id="resultModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-800 border border-slate-600 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl transform transition-all scale-95" id="modalContent">
+      <div class="text-5xl mb-3" id="modalIcon">🎉</div>
+      <h3 class="text-2xl font-bold text-slate-100 mb-1">ผลการสุ่มคัดเลือกสี RBAC SUN - SAT GAME 69</h3>
+      <p class="text-sm text-slate-300 font-medium" id="modalStudentName"></p>
+      <p class="text-xs text-slate-400 mb-4" id="modalSubtitle"></p>
+
+      <div class="py-6 px-4 rounded-xl my-4 text-3xl font-extrabold shadow-inner" id="modalResultBox">
+        <!-- Color Result Text -->
+      </div>
+
+      <p class="text-xs text-slate-400 mb-6">ผลสีที่ได้รับ</p>
+
+      <button onclick="closeModal()" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2.5 rounded-lg transition">
+        ตกลง / สุ่มรายการถัดไป
+      </button>
+    </div>
+  </div>
+
+  <script>
+  const sectors = [
+    { color: "#D4AF37", label: "สีทอง 🟡", value: "สีทอง" },
+    { color: "#1E3A8A", label: "สีน้ำเงิน 🔵", value: "สีน้ำเงิน" },
+    { color: "#D4AF37", label: "สีทอง 🟡", value: "สีทอง" },
+    { color: "#1E3A8A", label: "สีน้ำเงิน 🔵", value: "สีน้ำเงิน" },
+    { color: "#D4AF37", label: "สีทอง 🟡", value: "สีทอง" },
+    { color: "#1E3A8A", label: "สีน้ำเงิน 🔵", value: "สีน้ำเงิน" },
+    { color: "#D4AF37", label: "สีทอง 🟡", value: "สีทอง" },
+    { color: "#1E3A8A", label: "สีน้ำเงิน 🔵", value: "สีน้ำเงิน" }
+  ];
+
+  const canvas = document.getElementById("wheelCanvas");
+  const ctx = canvas.getContext("2d");
+  const numSectors = sectors.length;
+  const arcSize = (2 * Math.PI) / numSectors;
+
+  let isSpinning = false;
+  let currentRotation = 0;
+  let winningSector = null;
+
+  // วาดรูปวงล้อตั้งต้น
+  function drawStaticWheel() {
+    const radius = canvas.width / 2;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < numSectors; i++) {
+      const angle = i * arcSize;
+      ctx.beginPath();
+      ctx.fillStyle = sectors[i].color;
+      ctx.moveTo(radius, radius);
+      ctx.arc(radius, radius, radius - 6, angle, angle + arcSize);
+      ctx.lineTo(radius, radius);
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(radius, radius);
+      ctx.rotate(angle + arcSize / 2);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 16px Kanit";
+      ctx.fillText(sectors[i].label, radius - 25, 6);
+      ctx.restore();
+    }
+
+    ctx.beginPath();
+    ctx.arc(radius, radius, 32, 0, 2 * Math.PI);
+    ctx.fillStyle = "#0f172a";
+    ctx.fill();
+    ctx.strokeStyle = "#D4AF37";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    
+    ctx.fillStyle = "#D4AF37";
+    ctx.font = "bold 12px Kanit";
+    ctx.textAlign = "center";
+    ctx.fillText("START", radius, radius + 4);
+  }
+
+  drawStaticWheel();
+
+  // หมุนวงล้อโดยไม่เชื่อมต่อฐานข้อมูล โดยกำหนดผลเป็นสีทองทุกครั้ง
+  async function spinWheel() {
+    const studentId = document.getElementById("studentId").value.trim();
+    const faculty = document.getElementById("faculty").value;
+
+    if (!studentId || !faculty) {
+      alert("⚠️ กรุณากรอกรหัสนักศึกษา และเลือกคณะให้ครบถ้วน!");
+      return;
+    }
+
+    if (isSpinning) return;
+    document.getElementById("spinBtn").disabled = true;
+
+    const matchingIndices = sectors
+      .map((sector, index) => sector.value === "สีทอง" ? index : -1)
+      .filter(index => index !== -1);
+    const targetIndex = matchingIndices[Math.floor(Math.random() * matchingIndices.length)];
+    winningSector = sectors[targetIndex];
+
+    isSpinning = true;
+    showStatus("🌀 กำลังหมุนวงล้อเสี่ยงทาย...", "bg-blue-900/50 text-blue-300 border border-blue-700");
+
+    const sectorDegree = 360 / numSectors;
+    const targetDegree = 270 - (targetIndex * sectorDegree + sectorDegree / 2);
+    const extraRounds = 5 + Math.floor(Math.random() * 3);
+    const currentMod = currentRotation % 360;
+    let diff = (targetDegree - currentMod) % 360;
+    if (diff < 0) diff += 360;
+
+    currentRotation += (extraRounds * 360) + diff;
+    canvas.style.transform = `rotate(${currentRotation}deg)`;
+  }
+
+  // เมื่อวงล้อหมุนจบ
+  canvas.addEventListener("transitionend", () => {
+    if (!isSpinning) return;
+    
+    const studentId = document.getElementById("studentId").value.trim();
+    const firstName = document.getElementById("firstName").value.trim();
+    const lastName = document.getElementById("lastName").value.trim();
+    const faculty = document.getElementById("faculty").value;
+    const fullName = `${firstName} ${lastName}`.trim();
+
+    handleResult(studentId, fullName, faculty, winningSector);
+    isSpinning = false;
+  });
+
+  // แสดงผลลัพธ์ในป๊อบอัป
+  function handleResult(studentId, fullName, faculty, sector) {
+    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+
+    const modal = document.getElementById("resultModal");
+    const modalStudentName = document.getElementById("modalStudentName");
+    const modalSubtitle = document.getElementById("modalSubtitle");
+    const resultBox = document.getElementById("modalResultBox");
+
+    modalStudentName.innerText = fullName ? `คุณ ${fullName}` : `รหัสนักศึกษา: ${studentId}`;
+    modalSubtitle.innerText = `รหัส: ${studentId} • คณะ${faculty}`;
+    resultBox.innerText = sector.label;
+
+    if (sector.value === "สีทอง") {
+      resultBox.className = "py-6 px-4 rounded-xl my-4 text-3xl font-extrabold bg-gradient-to-r from-amber-500 to-yellow-300 text-slate-900 shadow-amber-500/20 shadow-2xl";
+    } else {
+      resultBox.className = "py-6 px-4 rounded-xl my-4 text-3xl font-extrabold bg-gradient-to-r from-blue-700 to-blue-500 text-white shadow-blue-500/20 shadow-2xl";
+    }
+
+    modal.classList.remove("hidden");
+
+  }
+
+  function closeModal() {
+    document.getElementById("resultModal").classList.add("hidden");
+    document.getElementById("spinBtn").disabled = false;
+  }
+
+  function showStatus(msg, className) {
+    const el = document.getElementById("statusMessage");
+    el.className = `text-center text-sm font-medium p-3 rounded-lg ${className}`;
+    el.innerText = msg;
+    el.classList.remove("hidden");
+  }
+</script>
+</body>
+</html>
+
+
+
